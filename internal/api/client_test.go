@@ -24,8 +24,8 @@ func TestGetVerifiesContentID(t *testing.T) {
 		},
 		{
 			name: "unicode",
-			id:   "9c603ca51855213469d518006a41b8f28c53ff8e10d67101ead2924612177e9a",
-			body: "printf 'привет 👋'\n",
+			id:   "98ca44c3d2e7269cd535c81368cb03905ef3fa46d7a2e8a25e865d00e742e5c8",
+			body: "printf 'hello 👋'\n",
 		},
 		{
 			name: "spaces are preserved",
