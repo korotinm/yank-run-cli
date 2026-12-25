@@ -80,6 +80,14 @@ accept a `REF` that is either:
 `yank search` remembers its results, so `yank cat 0` refers to the first
 hit, `yank show 2` to the third, and so on — until the next search.
 
+## Content integrity
+
+Commands that fetch a full snippet (`cat`, `show`, and `copy`) verify that
+the server returned the requested id and that `sha256(body)` matches it. The
+hash is computed from the body's raw UTF-8 bytes without normalization. On a
+mismatch, the CLI exits with an integrity error (exit code 5) and does not
+print or copy the body.
+
 ## Output conventions
 
 The CLI is built for shell pipelines:
