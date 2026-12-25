@@ -2,6 +2,8 @@ package api
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -56,7 +58,7 @@ func (c *Client) Create(req CreateReq) (*CreateResp, error) {
 	return &out, nil
 }
 
-// Get fetches a snippet by id.
+// Get fetches a snippet by id and verifies that the response matches the content address.
 func (c *Client) Get(id string) (*Snippet, error) {
 	httpReq, err := http.NewRequest("GET", c.BaseURL+"/api/snippets/"+id, nil)
 	if err != nil {
@@ -74,6 +76,14 @@ func (c *Client) Get(id string) (*Snippet, error) {
 	var out Snippet
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, fmt.Errorf("decode snippet: %w", err)
+	}
+	if out.ID != id {
+		return nil, fmt.Errorf("snippet content integrity check failed: requested id %s, got %s", id, out.ID)
+	}
+	sum := sha256.Sum256([]byte(out.Body))
+	actualID := hex.EncodeToString(sum[:])
+	if actualID != id {
+		return nil, fmt.Errorf("snippet content integrity check failed: id %s does not match sha256(body) %s", id, actualID)
 	}
 	return &out, nil
 }
